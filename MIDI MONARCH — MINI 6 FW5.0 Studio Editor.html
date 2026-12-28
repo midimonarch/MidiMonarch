@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIDI MONARCH — MINI 6 FW5.0 Studio Editor</title>
+  <style>
+    /* =====================================================================
+       MIDI MONARCH — Zero-Dependency Dark Studio Design System
+       ===================================================================== */
+    :root {
+      --bg: #08090c;
+      --bg-elev: #101218;
+      --card: #14171f;
+      --card-2: #191d27;
+      --border: #272d3d;
+      --border-soft: #1d222f;
+      --ink: #f3efe6;
+      --muted: #98948c;
+      --amber: #ff8a1e;
+      --amber-hi: #ffa64d;
+      --cyan: #22d3ee;
+      --ok: #10b981;
+      --warn: #facc15;
+      --danger: #f87171;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 138, 30, 0.10), transparent 68%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 9, 12, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 120ms ease, background 120ms ease, transform 70ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--amber); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #08090c; }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-hi); border-color: var(--amber-hi); }
+    .btn-sm { height: 28px; padding: 0 8px; font-size: 11px; }
+    .btn-danger { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.35); color: var(--danger); }
+    .btn-active { background: rgba(255, 138, 30, 0.18); border-color: var(--amber); color: var(--amber-hi); }
+
+    select.field, input.field, textarea.field {
+      height: 36px;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #090b10;
+      color: var(--ink);
+      padding: 0 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    textarea.field { height: auto; padding: 8px 10px; font-family: var(--font-mono); resize: vertical; }
+    select.field:focus, input.field:focus, textarea.field:focus { border-color: var(--amber); }
+    select.field:disabled, input.field:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Pedal Grid (Strict Top: 1,2,3 | Bottom: A,B,C) */
+    .pedal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .pedal-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .pedal-grid + .pedal-grid { margin-top: 8px; }
+    .pedal-tile {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0c0f15;
+      color: var(--ink);
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      touch-action: manipulation;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .pedal-tile:hover { border-color: #3d475e; }
+    .pedal-tile.is-active {
+      border-color: var(--amber);
+      background: rgba(255, 138, 30, 0.12);
+      box-shadow: 0 0 0 1px rgba(255, 138, 30, 0.25);
+    }
+    .pedal-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pedal-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .pedal-tile.is-active .pedal-badge {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #08090c;
+    }
+    .pedal-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pedal-summary {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .led-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .led-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #1c2230;
+      transition: background 90ms ease, box-shadow 90ms ease;
+    }
+    .tile-palette {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .tile-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .tile-swatch input[type="color"] {
+      width: 24px;
+      height: 22px;
+      padding: 1px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #090b10;
+      cursor: pointer;
+    }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .workspace { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+    }
+
+    /* Hero Simulator */
+    .sim-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+    }
+    .hero-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      border: 5px solid #262c3a;
+      pointer-events: none;
+      transition: border-color 90ms ease, box-shadow 90ms ease;
+    }
+    .footswitch {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      border: 1px solid #3f485e;
+      background: radial-gradient(circle at 34% 28%, #4b556a 0%, #1d222e 68%, #0a0c10 100%);
+      box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 0, 0, 0.75);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+    }
+    .footswitch.is-pressed { transform: translateY(3px) scale(0.97); }
+    .hero-bulbs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-bulb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #141820;
+      transition: background 90ms ease, box-shadow 90ms ease;
+    }
+    .seg-group {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #090b10;
+      width: 100%;
+    }
+    .seg-btn {
+      flex: 1;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.is-active {
+      background: var(--amber);
+      color: #08090c;
+    }
+    .lcd {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      background: #06080b;
+      border: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #11151d;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--amber);
+      transition: width 60ms linear;
+    }
+    .log-box {
+      max-height: 125px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.45;
+      color: var(--cyan);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Slot Cards */
+    .slots-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slot-card {
+      border-radius: 12px;
+      background: #0d1016;
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slot-card.is-disabled {
+      opacity: 0.62;
+      background: #090b10;
+      border-style: dashed;
+    }
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-amber { border-color: rgba(255, 138, 30, 0.5); background: rgba(255, 138, 30, 0.14); color: var(--amber); }
+    .badge-cyan { border-color: rgba(34, 211, 238, 0.5); background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
+    .badge-off { border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.12); color: var(--danger); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; }
+
+    .val-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .quick-btn {
+      height: 36px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
+    .quick-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* + Add Option Dropdown & Quick Grid */
+    .add-option-bar {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .option-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .option-choice-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .choice-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0c0f15;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .choice-btn:hover { border-color: var(--amber); }
+    .choice-btn.is-active { border-color: var(--amber); background: rgba(255, 138, 30, 0.14); color: var(--amber-hi); }
+
+    /* Raw preview */
+    .raw-pre {
+      margin: 0;
+      padding: 12px;
+      background: #07090d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .ref-table th, .ref-table td {
+      border-bottom: 1px solid var(--border-soft);
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .ref-table th { color: var(--muted); font-size: 11px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 80;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #08090c;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .toast.is-visible { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>MIDI MONARCH</span>
+        <span class="badge badge-amber">MINI 6 · FW5.0</span>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="bankSelect" class="field mono" style="width:auto;min-width:170px;" aria-label="Select Bank"></select>
+        <button id="btnUndo" type="button" class="btn" disabled>Undo (0)</button>
+        <button id="btnRefModal" type="button" class="btn">FW5.0 Ref</button>
+        <button id="btnImport" type="button" class="btn">Import .txt</button>
+        <button id="btnExport" type="button" class="btn btn-amber">Export page0.txt</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Footswitch Matrix: TOP ROW 1,2,3 | BOTTOM ROW A,B,C -->
+    <section class="card">
+      <div class="card-head" style="margin-bottom:10px;padding-bottom:8px;">
+        <div>
+          <h2 class="card-title">Footswitch Matrix — <span id="activeBankLabel" class="mono" style="color:var(--amber);">Bank 0 (page0.txt)</span></h2>
+          <span class="mono muted" style="font-size:11px;">Top: [key1] [key2] [key3] · Bottom: [keyA] [keyB] [keyC]</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="btnLedGroup" type="button" class="btn btn-sm btn-active">Grouped (All 3)</button>
+          <button id="btnLedIndiv" type="button" class="btn btn-sm">Individual (1 · 2 · 3)</button>
+          <span id="ledIndivTargetGroup" class="hidden" style="display:inline-flex;gap:4px;">
+            <button data-led-idx="0" type="button" class="btn btn-sm btn-active">LED 1</button>
+            <button data-led-idx="1" type="button" class="btn btn-sm">LED 2</button>
+            <button data-led-idx="2" type="button" class="btn btn-sm">LED 3</button>
+            <button id="btnUnifyLeds" type="button" class="btn btn-sm">Unify</button>
+          </span>
+          <button id="btnCopySysex" type="button" class="btn btn-sm">Copy RGB888 SysEx</button>
+        </div>
+      </div>
+      <div id="pedalGridTop" class="pedal-grid" aria-label="Top row pedals 1 2 3"></div>
+      <div id="pedalGridBottom" class="pedal-grid" aria-label="Bottom row pedals A B C"></div>
+    </section>
+
+    <div class="workspace">
+      <!-- Left Column: Simulator + Global Settings -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Simulator — <span id="simPedalTitle" style="color:var(--amber);">Pedal 1</span></h2>
+            <span id="simKeyBadge" class="badge mono">[key1]</span>
+          </div>
+
+          <div class="sim-center">
+            <div class="ring-wrap">
+              <div id="heroLedRing" class="hero-ring" aria-hidden="true"></div>
+              <button id="heroFootswitch" type="button" class="footswitch" aria-label="Hold to test footswitch">
+                <span id="heroSwitchShort" class="mono" style="font-size:24px;font-weight:800;">1</span>
+                <span id="heroSwitchKey" class="mono muted" style="font-size:10px;">key1</span>
+              </button>
+            </div>
+
+            <div class="hero-bulbs" aria-label="3 LED preview">
+              <span id="heroBulb0" class="hero-bulb" title="LED 1"></span>
+              <span id="heroBulb1" class="hero-bulb" title="LED 2"></span>
+              <span id="heroBulb2" class="hero-bulb" title="LED 3"></span>
+            </div>
+
+            <div class="seg-group" role="group" aria-label="LED Preview State">
+              <button data-preview-state="auto" type="button" class="seg-btn is-active">Auto</button>
+              <button data-preview-state="off" type="button" class="seg-btn">Off (0)</button>
+              <button data-preview-state="on" type="button" class="seg-btn">On (1)</button>
+            </div>
+
+            <div style="display:flex;gap:6px;width:100%;">
+              <button id="btnHoldTest" type="button" class="btn btn-amber" style="flex:1;height:40px;">Hold to Test</button>
+              <button id="btnResetState" type="button" class="btn" style="height:40px;" title="Reset latched/preview LED state">Reset LED</button>
+            </div>
+
+            <div class="lcd">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
+                <span id="simStateText" style="color:var(--amber);font-weight:700;">IDLE</span>
+                <span id="simTimerText" class="muted">0.00s / 1.00s</span>
+              </div>
+              <div class="progress-track"><div id="simProgress" class="progress-fill"></div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+                <span class="mono muted" style="font-size:10px;">EMITTED FW5.0 LOG</span>
+                <button id="btnClearLog" type="button" class="btn btn-sm" style="height:22px;font-size:10px;">Clear</button>
+              </div>
+              <div id="simLog" class="log-box">
+                <div class="muted">Ready. Tap or hold footswitch to test.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Global Settings -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Global Settings</h2>
+            <span class="badge mono">[GlobalSetup]</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label for="pageNameInput" class="label">page_name</label>
+              <input id="pageNameInput" class="field mono" type="text" maxlength="16" />
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label for="holdTimingSlider" class="label" style="margin:0;">long_press_timing threshold</label>
+                <span id="holdTimingLabel" class="mono" style="font-size:11px;color:var(--amber);font-weight:700;">1.00s</span>
+              </div>
+              <input id="holdTimingSlider" type="range" min="0.2" max="2.5" step="0.05" value="1.0" style="width:100%;accent-color:var(--amber);" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label for="ledModeSelect" class="label">Stock ledmode</label>
+                <select id="ledModeSelect" class="field mono">
+                  <option value="normal">normal</option>
+                  <option value="select">select</option>
+                  <option value="tap">tap</option>
+                </select>
+              </div>
+              <div>
+                <label for="pedalNameInput" class="label">Pedal Name</label>
+                <input id="pedalNameInput" class="field mono" type="text" maxlength="14" placeholder="e.g. BANK_+" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: + Add Option, Slot Editors & Raw Export -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- + Add Option (Strictly 4 choices) -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">+ Add Option</h2>
+            <span class="badge badge-amber">4 Modes</span>
+          </div>
+          <div class="add-option-bar">
+            <div style="flex:1;min-width:200px;">
+              <label for="addOptionSelect" class="label">Option Mode</label>
+              <select id="addOptionSelect" class="field">
+                <option value="momentary">Momentary</option>
+                <option value="long_press">Long Press</option>
+                <option value="tap_tempo">Home / Tap Tempo</option>
+                <option value="toggle">Toggle</option>
+              </select>
+            </div>
+            <button id="btnApplyOption" type="button" class="btn btn-amber">+ Add Option</button>
+          </div>
+          <div id="addOptionGrid" class="option-choice-grid">
+            <button data-preset="momentary" type="button" class="choice-btn">
+              <strong>Momentary</strong>
+              <span class="muted" style="font-size:10px;">Press / Release</span>
+            </button>
+            <button data-preset="long_press" type="button" class="choice-btn">
+              <strong>Long Press</strong>
+              <span class="muted" style="font-size:10px;">Hold past threshold</span>
+            </button>
+            <button data-preset="tap_tempo" type="button" class="choice-btn">
+              <strong>Home / Tap Tempo</strong>
+              <span class="muted" style="font-size:10px;">ledmode = [tap]</span>
+            </button>
+            <button data-preset="toggle" type="button" class="choice-btn">
+              <strong>Toggle</strong>
+              <span class="muted" style="font-size:10px;">Latching ON / OFF</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Independent Slot Editors -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Independent Slot Editors</h2>
+            <span class="badge mono">short_dw1 · short_up1 · long1 · long_up1</span>
+          </div>
+          <div id="slotsContainer" class="slots-grid"></div>
+        </section>
+
+        <!-- Live Export Preview -->
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Live Config Preview — <span id="rawFileName" class="mono" style="color:var(--amber);">page0.txt</span></h2>
+            <div style="display:flex;gap:6px;">
+              <button id="btnCopyRaw" type="button" class="btn btn-sm">Copy</button>
+              <button id="btnToggleRaw" type="button" class="btn btn-sm">Hide</button>
+            </div>
+          </div>
+          <pre id="rawPreview" class="raw-pre"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- FW5.0 Reference & Validator Modal -->
+  <div id="refModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="FW5.0 Reference & Validator">
+    <div class="modal-card">
+      <div class="card-head" style="margin:0;">
+        <h3 class="card-title">PaintAudio MIDI Captain MINI 6 — FW5.0 Reference & Validator</h3>
+        <button id="btnCloseRef" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div id="validatorBox" class="lcd mono" style="font-size:11px;"></div>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Command / Key</th><th>FW5.0 Syntax Example</th><th>Notes</th></tr>
+        </thead>
+        <tbody class="mono">
+          <tr><td>PC</td><td>[1][PC][auto0][-]</td><td>Program change (channel, PC, number)</td></tr>
+          <tr><td>CC</td><td>[1][CC][80][127]</td><td>Control change (0–127 value)</td></tr>
+          <tr><td>Note</td><td>[1][NOTE][60][100]</td><td>MIDI Note + velocity</td></tr>
+          <tr><td>Bank Up</td><td>[1][PC][bank_inc][-]</td><td>Increment bank (auto)</td></tr>
+          <tr><td>Bank Down</td><td>[1][PC][bank_dec][-]</td><td>Decrement bank (auto)</td></tr>
+          <tr><td>Preset +/-</td><td>[preset][value_inc] / [preset][value_dec]</td><td>Pair on hold (long1)</td></tr>
+          <tr><td>ledmode</td><td>[normal] · [select] · [tap]</td><td>Stock FW5.0 LED mode values</td></tr>
+          <tr><td>ledcolor0/1</td><td>[0x00FFFF][0x00FFFF][0x00FFFF]</td><td>Triple-bracket RGB888 array</td></tr>
+          <tr><td>RGB888 SysEx</td><td>F0 00 04 10 &lt;idx&gt; &lt;R/2&gt; &lt;G/2&gt; &lt;B/2&gt; F7</td><td>7-bit clamped (max 0x7F)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <input id="fileInput" type="file" accept=".txt" class="hidden" />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         Hardware Map (Top: 1, 2, 3 | Bottom: A, B, C)
+         ===================================================================== */
+      const PEDALS = [
+        { id: 'key1', short: '1', label: 'Pedal 1', row: 'top' },
+        { id: 'key2', short: '2', label: 'Pedal 2', row: 'top' },
+        { id: 'key3', short: '3', label: 'Pedal 3', row: 'top' },
+        { id: 'keyA', short: 'A', label: 'Pedal A', row: 'bottom' },
+        { id: 'keyB', short: 'B', label: 'Pedal B', row: 'bottom' },
+        { id: 'keyC', short: 'C', label: 'Pedal C', row: 'bottom' },
+      ];
+
+      const SLOTS = [
+        { key: 'short_dw1', title: 'Short Press', slotTag: 'short_dw1', desc: 'Fires immediately when footswitch is pressed down.' },
+        { key: 'short_up1', title: 'Release', slotTag: 'short_up1', desc: 'Fires when footswitch is released after a short tap.' },
+        { key: 'long1', title: 'Long Press', slotTag: 'long1', desc: 'Fires automatically once held past long_press_timing.' },
+        { key: 'long_up1', title: 'Long Release', slotTag: 'long_up1', desc: 'Fires on release after a long hold (gated until enabled).' },
+      ];
+
+      const DEFAULT_GLOBAL_LINES = [
+        'page_name = [DSPn1]',
+        'ledbright = [80]',
+        'screenbright = [80]',
+        'long_press_timing = [1]',
+        'group_number = [4]',
+        'display_number_ABC = [abc4]',
+        'display_bank_offset = [1]',
+        'midithrough = [on]',
+      ];
+
+      const $ = (id) => document.getElementById(id);
+
+      function clamp(v, min, max, fb) {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function normHex(val, fb = '#00FFFF') {
+        const m = String(val || '').trim().match(/^#?(?:0x)?([0-9a-fA-F]{6})$/);
+        return m ? '#' + m[1].toUpperCase() : fb;
+      }
+
+      function hexTo0x(hex) {
+        return '0x' + normHex(hex, '#00FFFF').slice(1);
+      }
+
+      function hexToRgb(hex) {
+        const h = normHex(hex, '#000000').slice(1);
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16),
+        };
+      }
+
+      function rgbToCss(rgb, alpha = 1) {
+        return `rgba(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}, ${alpha})`;
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2100);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => toast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+          } else {
+            fallbackCopy(text, successMsg);
+          }
+        } catch (_e) {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast(successMsg);
+        } catch (_e) {
+          toast('Copy failed');
+        }
+      }
+
+      /* =====================================================================
+         State Factory & 3-LED Normalization
+         ===================================================================== */
+      function makeLed(offColor = '#00FFFF', onColor = '#FF8A1E') {
+        return {
+          offColor: normHex(offColor, '#00FFFF'),
+          onColor: normHex(onColor, '#FF8A1E'),
+        };
+      }
+
+      function makeSlot(type = 'CC', ch = 1, num = 80, val = 127, extras = {}) {
+        return {
+          enabled: extras.enabled !== undefined ? Boolean(extras.enabled) : true,
+          type,
+          channel: clamp(ch, 1, 16, 1),
+          number: clamp(num, 0, 127, 0),
+          value: clamp(val, 0, 127, 127),
+          holdRepeat: Boolean(extras.holdRepeat),
+          pairPreset: extras.pairPreset || '',
+          rawOverride: extras.rawOverride || '',
+        };
+      }
+
+      function makePedal(meta) {
+        const isBankUp = meta.id === 'key3';
+        const isBankDn = meta.id === 'keyC';
+        const defaultOn = isBankUp || isBankDn ? '#CCCCCC' : '#FF8A1E';
+        const defaultOff = isBankUp || isBankDn ? '#475569' : '#00FFFF';
+
+        return {
+          name: isBankUp ? 'BANK_+' : isBankDn ? 'BANK_-' : '',
+          ledmode: (isBankUp || isBankDn) ? 'normal' : 'select',
+          ledGrouped: true,
+          activeLedIndex: 0,
+          leds: [
+            makeLed(defaultOff, defaultOn),
+            makeLed(defaultOff, defaultOn),
+            makeLed(defaultOff, defaultOn),
+          ],
+          longUpEnabled: false,
+          optionMode: 'toggle',
+          extraLines: [],
+          slots: {
+            short_dw1: isBankUp
+              ? makeSlot('bank_up', 1, 118, 127)
+              : isBankDn
+              ? makeSlot('bank_down', 1, 119, 127)
+              : makeSlot('PC', 1, meta.id === 'key1' ? 0 : meta.id === 'key2' ? 1 : meta.id === 'keyA' ? 2 : 3, 127),
+            short_up1: makeSlot('CC', 1, 80, 0, { enabled: false }),
+            long1: isBankUp
+              ? makeSlot('bank_up', 1, 118, 127, { enabled: true, holdRepeat: true, pairPreset: 'value_inc' })
+              : isBankDn
+              ? makeSlot('bank_down', 1, 119, 127, { enabled: true, holdRepeat: true, pairPreset: 'value_dec' })
+              : makeSlot('CC', 1, 81, 127, { enabled: false }),
+            long_up1: makeSlot('CC', 1, 80, 0, { enabled: false }),
+          },
+        };
+      }
+
+      function makeBank(idx) {
+        const pedals = {};
+        PEDALS.forEach((p) => { pedals[p.id] = makePedal(p); });
+        return {
+          name: idx === 0 ? 'DSPn1' : `BANK${idx}`,
+          holdSec: 1.0,
+          globalLines: [...DEFAULT_GLOBAL_LINES],
+          pedals,
+        };
+      }
+
+      function normalizePedalLeds(pedal) {
+        if (!Array.isArray(pedal.leds) || pedal.leds.length !== 3) {
+          pedal.leds = [makeLed(), makeLed(), makeLed()];
+        } else {
+          pedal.leds = pedal.leds.map((l) => makeLed(l?.offColor, l?.onColor));
+        }
+        if (typeof pedal.ledGrouped !== 'boolean') pedal.ledGrouped = true;
+        pedal.activeLedIndex = clamp(pedal.activeLedIndex, 0, 2, 0);
+      }
+
+      function normalizeAllBanksLeds() {
+        state.banks.forEach((bank) => {
+          PEDALS.forEach((p) => {
+            if (!bank.pedals[p.id]) bank.pedals[p.id] = makePedal(p);
+            normalizePedalLeds(bank.pedals[p.id]);
+          });
+        });
+      }
+
+      /* =====================================================================
+         True Grouped vs Individual 3-LED Synchronization
+         ===================================================================== */
+      function setPedalLedGrouped(pedal, patch) {
+        normalizePedalLeds(pedal);
+        for (let i = 0; i < 3; i++) {
+          Object.assign(pedal.leds[i], patch);
+        }
+      }
+
+      function unifyLedsToIndex(pedal, idx) {
+        normalizePedalLeds(pedal);
+        const src = { ...pedal.leds[clamp(idx, 0, 2, 0)] };
+        pedal.leds = [{ ...src }, { ...src }, { ...src }];
+      }
+
+      const state = {
+        activeBank: 0,
+        activePedal: 'key1',
+        previewState: 'auto', // 'auto' | 'off' | 'on'
+        rawVisible: true,
+        banks: Array.from({ length: 10 }, (_, i) => makeBank(i)),
+        undoStack: [],
+        sim: {
+          holding: false,
+          longFired: false,
+          startMs: 0,
+          holdTimer: null,
+          progressTimer: null,
+          repeatTimer: null,
+          latched: {},
+          momentaryOn: {},
+        },
+      };
+
+      const MAX_UNDO = 25;
+
+      function currentBank() { return state.banks[state.activeBank]; }
+      function currentPedal() { return currentBank().pedals[state.activePedal]; }
+      function currentPedalMeta() { return PEDALS.find((p) => p.id === state.activePedal) || PEDALS[0]; }
+
+      function pushUndo() {
+        state.undoStack.push({
+          activeBank: state.activeBank,
+          activePedal: state.activePedal,
+          banks: JSON.parse(JSON.stringify(state.banks)),
+        });
+        if (state.undoStack.length > MAX_UNDO) state.undoStack.shift();
+        $('btnUndo').disabled = state.undoStack.length === 0;
+        $('btnUndo').textContent = `Undo (${state.undoStack.length})`;
+      }
+
+      function undo() {
+        const snap = state.undoStack.pop();
+        if (!snap) return;
+        state.banks = snap.banks;
+        state.activeBank = snap.activeBank;
+        state.activePedal = snap.activePedal;
+        normalizeAllBanksLeds();
+        $('btnUndo').disabled = state.undoStack.length === 0;
+        $('btnUndo').textContent = `Undo (${state.undoStack.length})`;
+        render();
+        toast('Undid last change');
+      }
+
+      /* =====================================================================
+         FW5.0 Formatting, Serialization & Round-Trip Import
+         ===================================================================== */
+      function formatSlotCmd(slot, slotKey) {
+        if (!slot) return '';
+        if (slot.rawOverride && slotKey === 'long_up1') return slot.rawOverride;
+        if (slot.type === 'bank_up') {
+          if (slotKey === 'long1' && slot.pairPreset === 'value_inc') return '[preset][value_inc]';
+          return `[${clamp(slot.channel, 1, 16, 1)}][PC][bank_inc][-]`;
+        }
+        if (slot.type === 'bank_down') {
+          if (slotKey === 'long1' && slot.pairPreset === 'value_dec') return '[preset][value_dec]';
+          return `[${clamp(slot.channel, 1, 16, 1)}][PC][bank_dec][-]`;
+        }
+        if (slot.type === 'PC') {
+          return `[${clamp(slot.channel, 1, 16, 1)}][PC][auto${clamp(slot.number, 0, 127, 0)}][-]`;
+        }
+        if (slot.type === 'NOTE') {
+          return `[${clamp(slot.channel, 1, 16, 1)}][NOTE][${clamp(slot.number, 0, 127, 60)}][${clamp(slot.value, 0, 127, 100)}]`;
+        }
+        return `[${clamp(slot.channel, 1, 16, 1)}][CC][${clamp(slot.number, 0, 127, 80)}][${clamp(slot.value, 0, 127, 127)}]`;
+      }
+
+      function generatePageTxt(bank) {
+        const sec = Math.max(1, Math.round(clamp(bank.holdSec, 0.2, 2.5, 1.0)));
+        const lines = Array.isArray(bank.globalLines) && bank.globalLines.length ? [...bank.globalLines] : [...DEFAULT_GLOBAL_LINES];
+        let sawName = false;
+        let sawHold = false;
+        const gLines = lines.map((l) => {
+          if (/^\s*page_name\s*=/i.test(l)) { sawName = true; return `page_name = [${bank.name || 'DSPn1'}]`; }
+          if (/^\s*long_press_timing\s*=/i.test(l)) { sawHold = true; return `long_press_timing = [${sec}]`; }
+          return l;
+        });
+        if (!sawName) gLines.unshift(`page_name = [${bank.name || 'DSPn1'}]`);
+        if (!sawHold) gLines.push(`long_press_timing = [${sec}]`);
+
+        const out = ['[GlobalSetup]', ...gLines, ''];
+        ['key1', 'key2', 'key3', 'keyA', 'keyB', 'keyC'].forEach((id) => {
+          const p = bank.pedals[id];
+          if (!p) return;
+          normalizePedalLeds(p);
+          const l0 = p.leds.map((l) => `[${hexTo0x(l.offColor)}]`).join('');
+          const l1 = p.leds.map((l) => `[${hexTo0x(l.onColor)}]`).join('');
+          out.push(`[${id}]`);
+          out.push('keytimes = [1]');
+          out.push(`ledmode = [${p.ledmode || 'normal'}]`);
+          out.push(`ledcolor0 = ${l0}`);
+          out.push(`ledcolor1 = ${l1}`);
+
+          const sd = p.slots.short_dw1;
+          if (sd && sd.enabled) {
+            out.push(`short_dw1_name = [${p.name || ''}]`);
+            out.push(`short_dw1 = ${formatSlotCmd(sd, 'short_dw1')}`);
+          }
+          const su = p.slots.short_up1;
+          if (su && su.enabled) {
+            out.push(`short_up1 = ${formatSlotCmd(su, 'short_up1')}`);
+          }
+          const lg = p.slots.long1;
+          if (lg && lg.enabled) {
+            out.push(`long1 = ${formatSlotCmd(lg, 'long1')}`);
+          }
+          const lu = p.slots.long_up1;
+          if (p.longUpEnabled && lu && lu.enabled) {
+            out.push(`long_up1 = ${formatSlotCmd(lu, 'long_up1')}`);
+          }
+          if (Array.isArray(p.extraLines)) {
+            p.extraLines.forEach((extra) => out.push(extra));
+          }
+          out.push('');
+        });
+        return out.join('\n');
+      }
+
+      function parseCmd(raw) {
+        const tokens = [...String(raw || '').matchAll(/\[([^\]]*)\]/g)].map((m) => m[1].trim());
+        if (!tokens.length) return null;
+        const t0 = tokens[0].toLowerCase();
+        const t1 = (tokens[1] || '').toUpperCase();
+        const t2 = (tokens[2] || '').toLowerCase();
+
+        if (t0 === 'preset' && t1 === 'VALUE_INC') {
+          return makeSlot('bank_up', 1, 118, 127, { pairPreset: 'value_inc', holdRepeat: true });
+        }
+        if (t0 === 'preset' && t1 === 'VALUE_DEC') {
+          return makeSlot('bank_down', 1, 119, 127, { pairPreset: 'value_dec', holdRepeat: true });
+        }
+        if (t2 === 'bank_inc') return makeSlot('bank_up', tokens[0], 118, 127);
+        if (t2 === 'bank_dec') return makeSlot('bank_down', tokens[0], 119, 127);
+        if (t1 === 'PC') {
+          const num = (t2.match(/(\d+)/) || [0, 0])[1];
+          return makeSlot('PC', tokens[0], num, 127);
+        }
+        if (t1 === 'NOTE') return makeSlot('NOTE', tokens[0], tokens[2], tokens[3] ?? 100);
+        if (t1 === 'CC') return makeSlot('CC', tokens[0], tokens[2], tokens[3] ?? 127);
+        return makeSlot('CC', 1, 80, 127, { rawOverride: raw });
+      }
+
+      function parsePageTxt(text, bank) {
+        const gMatch = text.match(/\[GlobalSetup\]([\s\S]*?)(?=\n\[|$)/i);
+        if (gMatch) {
+          const rawLines = gMatch[1].split(/\r?\n/).filter((l) => l.trim().length > 0);
+          if (rawLines.length) bank.globalLines = rawLines;
+          const nm = gMatch[1].match(/page_name\s*=\s*\[([^\]]+)\]/i);
+          if (nm) bank.name = nm[1].trim().slice(0, 16);
+          const hm = gMatch[1].match(/long_press_timing\s*=\s*\[([0-9.]+)\]/i);
+          if (hm) {
+            const v = Number(hm[1]);
+            bank.holdSec = clamp(v > 10 ? v / 1000 : v, 0.2, 2.5, 1.0);
+          }
+        }
+
+        const secRe = /\[(key[123ABC])\]([\s\S]*?)(?=\n\[|$)/gi;
+        let m;
+        while ((m = secRe.exec(text)) !== null) {
+          const id = m[1];
+          const body = m[2];
+          const p = bank.pedals[id];
+          if (!p) continue;
+          p.extraLines = [];
+          p.longUpEnabled = false;
+
+          const lines = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          lines.forEach((line) => {
+            const eq = line.indexOf('=');
+            if (eq === -1) return;
+            const k = line.slice(0, eq).trim().toLowerCase();
+            const val = line.slice(eq + 1).trim();
+
+            if (k === 'keytimes') return;
+            if (k === 'ledmode') {
+              const mode = (val.match(/\[([^\]]+)\]/)?.[1] || 'normal').toLowerCase();
+              p.ledmode = ['normal', 'select', 'tap'].includes(mode) ? mode : 'normal';
+            } else if (k === 'ledcolor0') {
+              const cols = [...val.matchAll(/\[([^\]]+)\]/g)].map((x) => normHex(x[1], '#00FFFF'));
+              for (let i = 0; i < 3; i++) p.leds[i].offColor = cols[i] || cols[0] || '#00FFFF';
+            } else if (k === 'ledcolor1') {
+              const cols = [...val.matchAll(/\[([^\]]+)\]/g)].map((x) => normHex(x[1], '#FF8A1E'));
+              for (let i = 0; i < 3; i++) p.leds[i].onColor = cols[i] || cols[0] || '#FF8A1E';
+            } else if (k === 'short_dw1_name') {
+              p.name = (val.match(/\[([^\]]*)\]/)?.[1] || '').trim().slice(0, 14);
+            } else if (k === 'short_dw1') {
+              const s = parseCmd(val);
+              if (s) p.slots.short_dw1 = { ...s, enabled: true };
+            } else if (k === 'short_up1') {
+              const s = parseCmd(val);
+              if (s) p.slots.short_up1 = { ...s, enabled: true };
+            } else if (k === 'long1') {
+              const s = parseCmd(val);
+              if (s) p.slots.long1 = { ...s, enabled: true };
+            } else if (k === 'long_up1') {
+              const s = parseCmd(val);
+              if (s) {
+                p.longUpEnabled = true;
+                p.slots.long_up1 = { ...s, enabled: true };
+              }
+            } else {
+              p.extraLines.push(line);
+            }
+          });
+          normalizePedalLeds(p);
+        }
+      }
+
+      function computeSysex(hex, ledIdx = 0) {
+        const { r, g, b } = hexToRgb(hex);
+        const r7 = Math.min(0x7f, Math.floor(r / 2));
+        const g7 = Math.min(0x7f, Math.floor(g / 2));
+        const b7 = Math.min(0x7f, Math.floor(b / 2));
+        const toHex = (n) => n.toString(16).toUpperCase().padStart(2, '0');
+        return `F0 00 04 10 ${toHex(ledIdx)} ${toHex(r7)} ${toHex(g7)} ${toHex(b7)} F7`;
+      }
+
+      function validateBank(bank) {
+        const issues = [];
+        if (!bank.name || !bank.name.trim()) issues.push('WARN: page_name is empty');
+        PEDALS.forEach((p) => {
+          const pd = bank.pedals[p.id];
+          if (!pd) { issues.push(`ERR: Missing [${p.id}]`); return; }
+          if (!['normal', 'select', 'tap'].includes(pd.ledmode)) {
+            issues.push(`WARN: [${p.id}] unusual ledmode "${pd.ledmode}"`);
+          }
+          if (!pd.slots.short_dw1.enabled && !pd.slots.long1.enabled) {
+            issues.push(`INFO: [${p.id}] has no active short_dw1 or long1`);
+          }
+        });
+        return issues.length ? issues : ['OK: FW5.0 structure valid across [GlobalSetup] and [key1]–[keyC].'];
+      }
+
+      /* =====================================================================
+         Rendering Functions
+         ===================================================================== */
+      function renderBankSelect() {
+        $('bankSelect').innerHTML = state.banks.map((b, i) =>
+          `<option value="${i}" ${i === state.activeBank ? 'selected' : ''}>Bank ${i} (page${i}.txt) — ${esc(b.name)}</option>`
+        ).join('');
+        $('activeBankLabel').textContent = `Bank ${state.activeBank} (page${state.activeBank}.txt)`;
+        $('btnExport').textContent = `Export page${state.activeBank}.txt`;
+        $('rawFileName').textContent = `page${state.activeBank}.txt`;
+      }
+
+      function summarizePedal(pd) {
+        const sd = pd.slots.short_dw1;
+        const lg = pd.slots.long1;
+        const parts = [];
+        if (sd && sd.enabled) parts.push(`dw:${sd.type === 'bank_up' ? 'BANK+' : sd.type === 'bank_down' ? 'BANK-' : `${sd.type} ${sd.number}`}`);
+        if (lg && lg.enabled) parts.push(`long:${lg.type === 'bank_up' ? 'BANK+' : lg.type === 'bank_down' ? 'BANK-' : `${lg.type} ${lg.number}`}`);
+        return parts.length ? parts.join(' · ') : 'Idle';
+      }
+
+      function renderPedalGrid() {
+        const bank = currentBank();
+        const activePedal = currentPedal();
+        normalizePedalLeds(activePedal);
+
+        $('btnLedGroup').classList.toggle('btn-active', activePedal.ledGrouped);
+        $('btnLedIndiv').classList.toggle('btn-active', !activePedal.ledGrouped);
+        $('ledIndivTargetGroup').classList.toggle('hidden', activePedal.ledGrouped);
+
+        document.querySelectorAll('button[data-led-idx]').forEach((b) => {
+          b.classList.toggle('btn-active', Number(b.dataset.ledIdx) === activePedal.activeLedIndex);
+        });
+
+        const renderTile = (p) => {
+          const pd = bank.pedals[p.id];
+          normalizePedalLeds(pd);
+          const active = p.id === state.activePedal;
+          const refIdx = pd.ledGrouped ? 0 : pd.activeLedIndex;
+          const refLed = pd.leds[refIdx];
+          return `<div data-pedal="${p.id}" role="button" tabindex="0" class="pedal-tile ${active ? 'is-active' : ''}">
+            <div class="pedal-tile-top">
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <span class="pedal-badge">${p.short}</span>
+                <span class="pedal-name">${esc(pd.name || p.label)}</span>
+              </div>
+              <span class="mono muted" style="font-size:10px;">[${p.id}]</span>
+            </div>
+            <div class="pedal-summary">${esc(summarizePedal(pd))}</div>
+            <div class="led-strip">
+              <span id="dot_${p.id}_0" class="led-dot"></span>
+              <span id="dot_${p.id}_1" class="led-dot"></span>
+              <span id="dot_${p.id}_2" class="led-dot"></span>
+              <span class="mono muted" style="font-size:9px;margin-left:auto;">${pd.ledGrouped ? 'GRP' : `L${pd.activeLedIndex + 1}`}</span>
+            </div>
+            <div class="tile-palette" data-stop-select="1">
+              <label class="tile-swatch" title="Off (Colour)">
+                <input data-tile-color="offColor" data-pedal-id="${p.id}" type="color" value="${refLed.offColor}" />
+                <span>Off</span>
+              </label>
+              <label class="tile-swatch" title="On (Colour)">
+                <input data-tile-color="onColor" data-pedal-id="${p.id}" type="color" value="${refLed.onColor}" />
+                <span>On</span>
+              </label>
+            </div>
+          </div>`;
+        };
+        $('pedalGridTop').innerHTML = PEDALS.filter((p) => p.row === 'top').map(renderTile).join('');
+        $('pedalGridBottom').innerHTML = PEDALS.filter((p) => p.row === 'bottom').map(renderTile).join('');
+
+        document.querySelectorAll('[data-pedal]').forEach((tile) => {
+          tile.addEventListener('click', (e) => {
+            if (e.target.closest('[data-stop-select]')) return;
+            state.activePedal = tile.dataset.pedal;
+            render();
+          });
+          tile.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              state.activePedal = tile.dataset.pedal;
+              render();
+            }
+          });
+        });
+
+        document.querySelectorAll('input[data-tile-color]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const pId = inp.dataset.pedalId;
+            const field = inp.dataset.tileColor;
+            const hex = normHex(inp.value, '#FFFFFF');
+            const pd = bank.pedals[pId];
+            if (!pd) return;
+            normalizePedalLeds(pd);
+            if (pd.ledGrouped) {
+              setPedalLedGrouped(pd, { [field]: hex });
+            } else {
+              pd.leds[pd.activeLedIndex][field] = hex;
+            }
+            updateLedVisuals();
+            renderRaw();
+          });
+          inp.addEventListener('change', () => {
+            pushUndo();
+            renderPedalGrid();
+          });
+        });
+
+        updateLedVisuals();
+      }
+
+      function renderHeroAndGlobal() {
+        const meta = currentPedalMeta();
+        const bank = currentBank();
+        const pedal = currentPedal();
+
+        $('simPedalTitle').textContent = meta.label;
+        $('simKeyBadge').textContent = `[${meta.id}]`;
+        $('heroSwitchShort').textContent = meta.short;
+        $('heroSwitchKey').textContent = meta.id;
+
+        $('pageNameInput').value = bank.name;
+        $('holdTimingSlider').value = bank.holdSec;
+        $('holdTimingLabel').textContent = `${Number(bank.holdSec).toFixed(2)}s`;
+        $('ledModeSelect').value = pedal.ledmode || 'normal';
+        $('pedalNameInput').value = pedal.name || '';
+        $('addOptionSelect').value = pedal.optionMode || 'toggle';
+        $('simTimerText').textContent = `0.00s / ${Number(bank.holdSec).toFixed(2)}s`;
+
+        document.querySelectorAll('button[data-preview-state]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.previewState === state.previewState);
+        });
+        document.querySelectorAll('button[data-preset]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.preset === pedal.optionMode);
+        });
+      }
+
+      function renderSlots() {
+        const pedal = currentPedal();
+        const container = $('slotsContainer');
+
+        container.innerHTML = SLOTS.map((meta) => {
+          const slot = pedal.slots[meta.key];
+          const isLongUp = meta.key === 'long_up1';
+          const locked = isLongUp && !pedal.longUpEnabled;
+          const isBankNav = slot.type === 'bank_up' || slot.type === 'bank_down';
+          const isPC = slot.type === 'PC';
+
+          return `<div class="slot-card ${locked ? 'is-disabled' : ''}" data-slot="${meta.key}">
+            <div class="slot-head">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong style="font-size:13px;">${meta.title}</strong>
+                <span class="badge mono">${meta.slotTag}</span>
+                ${locked ? `<span class="badge badge-off">DISABLED</span>` : ''}
+                ${isBankNav ? `<span class="badge badge-cyan">AUTO BANK</span>` : ''}
+              </div>
+              <div>
+                ${isLongUp
+                  ? `<button data-toggle-longup="1" type="button" class="btn btn-sm ${pedal.longUpEnabled ? 'btn-danger' : 'btn-amber'}">${pedal.longUpEnabled ? 'Disable long_up1' : 'Enable long_up1'}</button>`
+                  : `<label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;">
+                      <input data-slot-en="${meta.key}" type="checkbox" ${slot.enabled ? 'checked' : ''} style="accent-color:var(--amber);" />
+                      <span>Active</span>
+                    </label>`
+                }
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div>
+                <label class="label">MIDI Type</label>
+                <select data-slot-field="type" data-key="${meta.key}" class="field mono" ${locked ? 'disabled' : ''}>
+                  <option value="PC" ${slot.type === 'PC' ? 'selected' : ''}>PC</option>
+                  <option value="CC" ${slot.type === 'CC' ? 'selected' : ''}>CC</option>
+                  <option value="NOTE" ${slot.type === 'NOTE' ? 'selected' : ''}>Note</option>
+                  <option value="bank_up" ${slot.type === 'bank_up' ? 'selected' : ''}>Bank Up (Auto)</option>
+                  <option value="bank_down" ${slot.type === 'bank_down' ? 'selected' : ''}>Bank Down (Auto)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Channel (1–16)</label>
+                <input data-slot-field="channel" data-key="${meta.key}" class="field mono" type="number" min="1" max="16" value="${slot.channel}" ${locked ? 'disabled' : ''} />
+              </div>
+              <div>
+                <label class="label">${isPC ? 'Preset #' : slot.type === 'NOTE' ? 'Note #' : 'CC #'}</label>
+                <input data-slot-field="number" data-key="${meta.key}" class="field mono" type="number" min="0" max="127" value="${slot.number}" ${locked ? 'disabled' : ''} />
+              </div>
+              <div>
+                <label class="label">Value (0–127)</label>
+                <div class="val-row">
+                  <input data-slot-field="value" data-key="${meta.key}" class="field mono" type="number" min="0" max="127" value="${slot.value}" ${locked ? 'disabled' : ''} />
+                  <button data-qval="0" data-key="${meta.key}" type="button" class="quick-btn" ${locked ? 'disabled' : ''}>0</button>
+                  <button data-qval="127" data-key="${meta.key}" type="button" class="quick-btn" ${locked ? 'disabled' : ''}>127</button>
+                </div>
+              </div>
+            </div>
+
+            ${(meta.key === 'long1' && isBankNav) ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border-soft);">
+                <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;">
+                  <input data-hold-repeat="${meta.key}" type="checkbox" ${slot.holdRepeat ? 'checked' : ''} style="accent-color:var(--cyan);" />
+                  <span>Hold repeat / bank step (450ms in simulator)</span>
+                </label>
+                <button data-pair-preset="${meta.key}" type="button" class="btn btn-sm ${slot.pairPreset ? 'btn-active' : ''}">
+                  Pair with Preset ${slot.type === 'bank_up' ? '+' : '-'} on Hold
+                </button>
+              </div>
+            ` : ''}
+          </div>`;
+        }).join('');
+
+        container.querySelectorAll('button[data-toggle-longup]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndo();
+            pedal.longUpEnabled = !pedal.longUpEnabled;
+            pedal.slots.long_up1.enabled = pedal.longUpEnabled;
+            renderSlots();
+            renderRaw();
+            toast(pedal.longUpEnabled ? 'long_up1 enabled' : 'long_up1 disabled');
+          });
+        });
+
+        container.querySelectorAll('input[data-slot-en]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            pushUndo();
+            pedal.slots[chk.dataset.slotEn].enabled = chk.checked;
+            renderPedalGrid();
+            renderRaw();
+          });
+        });
+
+        container.querySelectorAll('[data-slot-field]').forEach((el) => {
+          const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+          el.addEventListener(ev, () => {
+            const k = el.dataset.key;
+            const f = el.dataset.slotField;
+            const slot = pedal.slots[k];
+            if (k === 'long_up1') {
+              slot.rawOverride = '';
+            }
+            if (f === 'type') {
+              pushUndo();
+              slot.type = el.value;
+              if (el.value === 'bank_up') { slot.number = 118; slot.channel = 1; slot.value = 127; slot.enabled = true; }
+              if (el.value === 'bank_down') { slot.number = 119; slot.channel = 1; slot.value = 127; slot.enabled = true; }
+              renderSlots();
+              renderPedalGrid();
+              renderRaw();
+              return;
+            }
+            if (f === 'channel') slot.channel = clamp(el.value, 1, 16, 1);
+            if (f === 'number') slot.number = clamp(el.value, 0, 127, 0);
+            if (f === 'value') slot.value = clamp(el.value, 0, 127, 127);
+            renderPedalGrid();
+            renderRaw();
+          });
+        });
+
+        container.querySelectorAll('button[data-qval]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndo();
+            const k = btn.dataset.key;
+            if (k === 'long_up1') pedal.slots.long_up1.rawOverride = '';
+            pedal.slots[k].value = Number(btn.dataset.qval);
+            renderSlots();
+            renderRaw();
+          });
+        });
+
+        container.querySelectorAll('input[data-hold-repeat]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            pushUndo();
+            pedal.slots[chk.dataset.holdRepeat].holdRepeat = chk.checked;
+          });
+        });
+
+        container.querySelectorAll('button[data-pair-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndo();
+            const s = pedal.slots[btn.dataset.pairPreset];
+            const target = s.type === 'bank_up' ? 'value_inc' : 'value_dec';
+            s.pairPreset = s.pairPreset === target ? '' : target;
+            renderSlots();
+            renderRaw();
+            toast(s.pairPreset ? `Paired with [preset][${s.pairPreset}]` : 'Unpaired preset +/-');
+          });
+        });
+      }
+
+      function renderRaw() {
+        const pre = $('rawPreview');
+        pre.classList.toggle('hidden', !state.rawVisible);
+        $('btnToggleRaw').textContent = state.rawVisible ? 'Hide' : 'Show';
+        if (state.rawVisible) pre.textContent = generatePageTxt(currentBank());
+      }
+
+      function render() {
+        renderBankSelect();
+        renderPedalGrid();
+        renderHeroAndGlobal();
+        renderSlots();
+        renderRaw();
+      }
+
+      /* =====================================================================
+         Direct Off / On LED Preview Sync (No Animation Loop)
+         ===================================================================== */
+      function updateLedVisuals() {
+        const bank = currentBank();
+        PEDALS.forEach((meta) => {
+          const p = bank.pedals[meta.id];
+          if (!p) return;
+          normalizePedalLeds(p);
+          const key = `${state.activeBank}_${meta.id}`;
+          const isSelected = meta.id === state.activePedal;
+          const latched = p.optionMode === 'toggle' ? Boolean(state.sim.latched[key]) : false;
+          const momentaryOn = p.optionMode !== 'toggle' ? Boolean(state.sim.momentaryOn[key]) : false;
+
+          const onState = (isSelected && state.previewState === 'on')
+            ? true
+            : (isSelected && state.previewState === 'off')
+            ? false
+            : (latched || momentaryOn || (isSelected && state.sim.holding));
+
+          for (let i = 0; i < 3; i++) {
+            const hex = onState ? p.leds[i].onColor : p.leds[i].offColor;
+            const rgb = hexToRgb(hex);
+            const css = rgbToCss(rgb);
+            const dot = $(`dot_${meta.id}_${i}`);
+            if (dot) {
+              dot.style.background = css;
+              dot.style.boxShadow = `0 0 8px ${rgbToCss(rgb, 0.85)}`;
+            }
+            if (isSelected) {
+              const bulb = $(`heroBulb${i}`);
+              if (bulb) {
+                bulb.style.background = css;
+                bulb.style.boxShadow = `0 0 14px ${rgbToCss(rgb, 0.9)}`;
+              }
+              if (i === 0) {
+                const ring = $('heroLedRing');
+                if (ring) {
+                  ring.style.borderColor = css;
+                  ring.style.boxShadow = `0 0 18px ${rgbToCss(rgb, 0.65)}, inset 0 0 10px ${rgbToCss(rgb, 0.35)}`;
+                }
+              }
+            }
+          }
+        });
+      }
+
+      /* =====================================================================
+         Simulator Hold-to-Test Engine
+         ===================================================================== */
+      function logSim(msg) {
+        const box = $('simLog');
+        const line = document.createElement('div');
+        line.textContent = msg;
+        box.prepend(line);
+        while (box.children.length > 24) box.removeChild(box.lastChild);
+      }
+
+      function clearSimTimers() {
+        clearTimeout(state.sim.holdTimer);
+        clearInterval(state.sim.progressTimer);
+        clearInterval(state.sim.repeatTimer);
+        state.sim.holdTimer = null;
+        state.sim.progressTimer = null;
+        state.sim.repeatTimer = null;
+      }
+
+      function executeBankStep(slotType, label) {
+        const step = slotType === 'bank_up' ? 1 : -1;
+        state.activeBank = (state.activeBank + step + state.banks.length) % state.banks.length;
+        state.sim.momentaryOn = {};
+        renderBankSelect();
+        renderPedalGrid();
+        renderHeroAndGlobal();
+        renderSlots();
+        renderRaw();
+        logSim(`${label}: ${slotType === 'bank_up' ? '[1][PC][bank_inc][-]' : '[1][PC][bank_dec][-]'} -> Bank ${state.activeBank}`);
+      }
+
+      function startHold() {
+        if (state.sim.holding) return;
+        const pedal = currentPedal();
+        const holdSec = clamp(currentBank().holdSec, 0.2, 2.5, 1.0);
+        const holdMs = holdSec * 1000;
+        const key = `${state.activeBank}_${state.activePedal}`;
+
+        state.sim.holding = true;
+        state.sim.longFired = false;
+        state.sim.startMs = performance.now();
+
+        $('heroFootswitch').classList.add('is-pressed');
+        $('simStateText').textContent = 'HOLDING';
+
+        if (pedal.optionMode !== 'toggle') {
+          state.sim.momentaryOn[key] = true;
+        }
+        updateLedVisuals();
+
+        const sd = pedal.slots.short_dw1;
+        if (sd && sd.enabled && sd.type !== 'bank_up' && sd.type !== 'bank_down') {
+          logSim(`short_dw1: ${formatSlotCmd(sd, 'short_dw1')}`);
+        }
+
+        state.sim.progressTimer = setInterval(() => {
+          const elapsed = performance.now() - state.sim.startMs;
+          const pct = Math.min(100, (elapsed / holdMs) * 100);
+          $('simProgress').style.width = `${pct}%`;
+          $('simTimerText').textContent = `${(elapsed / 1000).toFixed(2)}s / ${holdSec.toFixed(2)}s`;
+        }, 50);
+
+        state.sim.holdTimer = setTimeout(() => {
+          if (!state.sim.holding) return;
+          state.sim.longFired = true;
+          $('simStateText').textContent = 'LONG THRESHOLD';
+
+          const lg = pedal.slots.long1;
+          if (lg && lg.enabled) {
+            const cmd = formatSlotCmd(lg, 'long1');
+            logSim(`long1: ${cmd}`);
+            if (lg.type === 'bank_up' || lg.type === 'bank_down') {
+              executeBankStep(lg.type, 'long1 auto');
+              if (lg.holdRepeat) {
+                state.sim.repeatTimer = setInterval(() => {
+                  if (!state.sim.holding) return;
+                  executeBankStep(lg.type, 'hold repeat');
+                }, 450);
+              }
+            }
+          }
+        }, holdMs);
+      }
+
+      function endHold() {
+        if (!state.sim.holding) return;
+        const pedal = currentPedal();
+        const key = `${state.activeBank}_${state.activePedal}`;
+        const wasLong = state.sim.longFired;
+
+        clearSimTimers();
+        state.sim.holding = false;
+        state.sim.longFired = false;
+
+        $('heroFootswitch').classList.remove('is-pressed');
+        $('simProgress').style.width = '0%';
+        $('simTimerText').textContent = `0.00s / ${Number(currentBank().holdSec).toFixed(2)}s`;
+        $('simStateText').textContent = 'IDLE';
+
+        if (wasLong) {
+          if (pedal.longUpEnabled && pedal.slots.long_up1.enabled) {
+            logSim(`long_up1: ${formatSlotCmd(pedal.slots.long_up1, 'long_up1')} -> ON`);
+            if (pedal.optionMode === 'toggle') {
+              state.sim.latched[key] = true;
+            } else {
+              state.sim.momentaryOn[key] = true;
+            }
+          } else {
+            state.sim.momentaryOn[key] = false;
+          }
+        } else {
+          if (pedal.optionMode === 'toggle') {
+            state.sim.latched[key] = !state.sim.latched[key];
+            logSim(`toggle -> ${state.sim.latched[key] ? 'ON' : 'OFF'}`);
+          } else {
+            state.sim.latched[key] = false;
+            state.sim.momentaryOn[key] = false;
+            logSim(`${pedal.optionMode} release -> OFF`);
+          }
+          const su = pedal.slots.short_up1;
+          if (su && su.enabled) {
+            logSim(`short_up1: ${formatSlotCmd(su, 'short_up1')}`);
+          }
+          const sd = pedal.slots.short_dw1;
+          if (sd && sd.enabled && (sd.type === 'bank_up' || sd.type === 'bank_down')) {
+            executeBankStep(sd.type, 'short_dw1');
+          }
+        }
+        updateLedVisuals();
+      }
+
+      function resetSimLedState() {
+        clearSimTimers();
+        state.sim.holding = false;
+        state.sim.longFired = false;
+        state.sim.latched = {};
+        state.sim.momentaryOn = {};
+        state.previewState = 'auto';
+        $('heroFootswitch').classList.remove('is-pressed');
+        $('simProgress').style.width = '0%';
+        $('simTimerText').textContent = `0.00s / ${Number(currentBank().holdSec).toFixed(2)}s`;
+        $('simStateText').textContent = 'IDLE';
+        renderHeroAndGlobal();
+        updateLedVisuals();
+        logSim('LED state reset to Auto / Off');
+      }
+
+      /* =====================================================================
+         + Add Option Presets (Strictly 4 choices)
+         ===================================================================== */
+      function applyOptionPreset(mode) {
+        const pedal = currentPedal();
+        const key = `${state.activeBank}_${state.activePedal}`;
+        pushUndo();
+        pedal.optionMode = mode;
+
+        if (mode !== 'toggle') {
+          delete state.sim.latched[key];
+        }
+        state.sim.momentaryOn[key] = false;
+
+        if (mode === 'momentary') {
+          pedal.ledmode = 'normal';
+          pedal.slots.short_dw1.enabled = true;
+          pedal.slots.short_up1.enabled = true;
+          pedal.slots.short_up1.value = 0;
+        } else if (mode === 'long_press') {
+          pedal.slots.long1.enabled = true;
+        } else if (mode === 'tap_tempo') {
+          pedal.ledmode = 'tap';
+          pedal.slots.short_dw1.enabled = true;
+          pedal.slots.short_dw1.type = 'CC';
+          pedal.slots.short_dw1.number = 64;
+          pedal.slots.short_dw1.value = 127;
+        } else if (mode === 'toggle') {
+          pedal.ledmode = 'select';
+          pedal.slots.short_dw1.enabled = true;
+          pedal.slots.short_dw1.type = 'CC';
+          pedal.slots.short_dw1.value = 127;
+        }
+
+        render();
+        toast(`Applied ${mode}`);
+      }
+
+      /* =====================================================================
+         Event Wiring
+         ===================================================================== */
+      function wireEvents() {
+        $('bankSelect').addEventListener('change', (e) => {
+          clearSimTimers();
+          state.activeBank = clamp(e.target.value, 0, 9, 0);
+          state.sim.momentaryOn = {};
+          state.sim.holding = false;
+          state.sim.longFired = false;
+          $('heroFootswitch').classList.remove('is-pressed');
+          $('simProgress').style.width = '0%';
+          $('simStateText').textContent = 'IDLE';
+          render();
+        });
+
+        $('btnUndo').addEventListener('click', undo);
+
+        $('btnLedGroup').addEventListener('click', () => {
+          pushUndo();
+          const p = currentPedal();
+          p.ledGrouped = true;
+          renderPedalGrid();
+          renderRaw();
+        });
+
+        $('btnLedIndiv').addEventListener('click', () => {
+          pushUndo();
+          const p = currentPedal();
+          p.ledGrouped = false;
+          renderPedalGrid();
+          renderRaw();
+        });
+
+        document.querySelectorAll('button[data-led-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            pushUndo();
+            currentPedal().activeLedIndex = clamp(btn.dataset.ledIdx, 0, 2, 0);
+            renderPedalGrid();
+          });
+        });
+
+        $('btnUnifyLeds').addEventListener('click', () => {
+          pushUndo();
+          const p = currentPedal();
+          unifyLedsToIndex(p, p.activeLedIndex);
+          renderPedalGrid();
+          renderRaw();
+          toast(`Unified all 3 LEDs to LED ${p.activeLedIndex + 1}`);
+        });
+
+        $('btnCopySysex').addEventListener('click', () => {
+          const p = currentPedal();
+          normalizePedalLeds(p);
+          const idx = p.ledGrouped ? 0 : p.activeLedIndex;
+          const sysex = computeSysex(p.leds[idx].onColor, idx);
+          copyToClipboard(sysex, `Copied SysEx: ${sysex}`);
+        });
+
+        $('pageNameInput').addEventListener('input', (e) => {
+          currentBank().name = e.target.value.slice(0, 16);
+          renderBankSelect();
+          renderRaw();
+        });
+
+        $('holdTimingSlider').addEventListener('input', (e) => {
+          const v = clamp(e.target.value, 0.2, 2.5, 1.0);
+          currentBank().holdSec = v;
+          $('holdTimingLabel').textContent = `${v.toFixed(2)}s`;
+          $('simTimerText').textContent = `0.00s / ${v.toFixed(2)}s`;
+          renderRaw();
+        });
+
+        $('ledModeSelect').addEventListener('change', (e) => {
+          pushUndo();
+          currentPedal().ledmode = e.target.value;
+          renderRaw();
+        });
+
+        $('pedalNameInput').addEventListener('input', (e) => {
+          currentPedal().name = e.target.value.slice(0, 14);
+          renderPedalGrid();
+          renderRaw();
+        });
+
+        $('btnApplyOption').addEventListener('click', () => applyOptionPreset($('addOptionSelect').value));
+        document.querySelectorAll('button[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => applyOptionPreset(btn.dataset.preset));
+        });
+
+        document.querySelectorAll('button[data-preview-state]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.previewState = btn.dataset.previewState;
+            renderHeroAndGlobal();
+            updateLedVisuals();
+          });
+        });
+
+        const holdTargets = [$('heroFootswitch'), $('btnHoldTest')];
+        holdTargets.forEach((el) => {
+          el.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
+          el.addEventListener('pointerup', endHold);
+          el.addEventListener('pointerleave', endHold);
+          el.addEventListener('pointercancel', endHold);
+        });
+        window.addEventListener('pointerup', () => {
+          if (state.sim.holding) endHold();
+        });
+        $('btnResetState').addEventListener('click', resetSimLedState);
+        $('btnClearLog').addEventListener('click', () => {
+          $('simLog').innerHTML = '<div class="muted">Log cleared.</div>';
+        });
+
+        $('btnToggleRaw').addEventListener('click', () => {
+          state.rawVisible = !state.rawVisible;
+          renderRaw();
+        });
+
+        $('btnCopyRaw').addEventListener('click', () => {
+          copyToClipboard(generatePageTxt(currentBank()), `Copied page${state.activeBank}.txt`);
+        });
+
+        $('btnExport').addEventListener('click', () => {
+          const txt = generatePageTxt(currentBank());
+          const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `page${state.activeBank}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast(`Exported page${state.activeBank}.txt`);
+        });
+
+        $('btnImport').addEventListener('click', () => $('fileInput').click());
+        $('fileInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            pushUndo();
+            parsePageTxt(String(reader.result || ''), currentBank());
+            normalizeAllBanksLeds();
+            render();
+            toast(`Imported ${file.name}`);
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        $('btnRefModal').addEventListener('click', () => {
+          const issues = validateBank(currentBank());
+          $('validatorBox').innerHTML = issues.map((i) => `<div>${esc(i)}</div>`).join('');
+          $('refModal').classList.remove('hidden');
+        });
+        $('btnCloseRef').addEventListener('click', () => $('refModal').classList.add('hidden'));
+        $('refModal').addEventListener('click', (e) => {
+          if (e.target === $('refModal')) $('refModal').classList.add('hidden');
+        });
+      }
+
+      /* =====================================================================
+         Boot
+         ===================================================================== */
+      normalizeAllBanksLeds();
+      wireEvents();
+      render();
+    })();
+  </script>
+</body>
+</html>
